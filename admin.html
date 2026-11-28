@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colorium PRO | لوحة الإدارة</title><link rel="stylesheet" href="styles.css">
+<style>
+.admin-wrap{max-width:1400px;margin:auto;padding:32px 5%}.admin-layout{display:grid;grid-template-columns:230px 1fr;gap:22px}.admin-side,.admin-panel{background:#0a1730;border:1px solid var(--line);border-radius:15px;padding:20px}.admin-side button{display:block;width:100%;text-align:right;margin:7px 0;background:transparent;border:1px solid transparent;color:#cbd8eb;padding:12px;border-radius:8px;cursor:pointer}.admin-side button.active,.admin-side button:hover{background:#087bff20;border-color:#16d9ff66;color:var(--cyan)}.admin-panel{min-height:500px}.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}.stat{background:#102343;border:1px solid var(--line);border-radius:12px;padding:17px}.stat small{display:block;color:var(--muted)}.stat b{display:block;font-size:24px;color:var(--cyan);margin-top:8px}.admin-form{max-width:none;width:100%;margin:15px 0;padding:20px}.admin-form .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.admin-form label.fullfield{grid-column:1/-1}.admin-table{width:100%;border-collapse:collapse;font-size:12px}.admin-table th,.admin-table td{padding:12px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}.admin-table th{color:var(--cyan)}.admin-table img{width:48px;height:48px;object-fit:cover;border-radius:7px}.admin-table select{background:#061022;color:white;border:1px solid #24446b;padding:7px;border-radius:6px}.action{background:#0b72bd22;border:1px solid #16d9ff88;color:var(--cyan);border-radius:7px;padding:7px 10px;cursor:pointer;margin:2px}.danger{border-color:#ff6477;color:#ff8491}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}.toolbar input,.toolbar select{background:#061022;color:white;border:1px solid #24446b;border-radius:8px;padding:10px}.notice{padding:12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12px;line-height:1.8}.hidden{display:none!important}.login-card{max-width:440px;margin:60px auto}.login-card input{width:100%;display:block;margin:12px 0;background:#061022;border:1px solid #24446b;color:white;padding:13px;border-radius:8px}.status-new{color:#ffc35a}.status-delivered{color:#52e6a5}.status-cancelled{color:#ff7e8b}@media(max-width:850px){.admin-layout{grid-template-columns:1fr}.admin-side{display:flex;overflow:auto;gap:5px;padding:8px}.admin-side button{white-space:nowrap;width:auto}.admin-stats{grid-template-columns:repeat(2,1fr)}.admin-panel{overflow:auto}}@media(max-width:550px){.admin-form .fields{grid-template-columns:1fr}.admin-form label.fullfield{grid-column:auto}.admin-stats{grid-template-columns:1fr 1fr}.admin-wrap{padding:20px 3%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="index.html"><img src="assets/colorium-pro-logo.jpg" alt="Colorium PRO"><span>COLORIUM <b>PRO</b><small>ADMINISTRATION</small></span></a>
+ <div><a class="cart-btn" href="index.html">عرض المتجر</a> <button id="logoutBtn" class="cart-btn hidden">خروج</button></div>
+</header>
+<main class="admin-wrap">
+ <section id="loginView" class="admin-panel login-card">
+  <p class="eyebrow">SECURE ADMIN ACCESS</p><h2>تسجيل الدخول</h2>
+  <p class="muted">هذه المنطقة مخصصة لمسير المتجر فقط.</p>
+  <form id="loginForm"><input name="email" type="email" required placeholder="البريد الإلكتروني"><input name="password" type="password" required placeholder="كلمة المرور"><button class="primary full" type="submit">دخول إلى لوحة التحكم</button></form>
+  <p id="loginMsg" class="notice">أدخل بيانات حساب الإدارة الذي أنشأته في Supabase.</p>
+ </section>
+ <section id="dashboardView" class="hidden">
+  <div class="toolbar"><div><p class="eyebrow">CONTROL CENTER</p><h2>لوحة التحكم</h2></div><span id="adminEmail" class="muted"></span></div>
+  <div class="admin-stats">
+   <div class="stat"><small>إجمالي المنتجات</small><b id="statProducts">0</b></div>
+   <div class="stat"><small>الطلبات الجديدة</small><b id="statNew">0</b></div>
+   <div class="stat"><small>طلبات مكتملة</small><b id="statDone">0</b></div>
+   <div class="stat"><small>قيمة الطلبات المكتملة</small><b id="statRevenue">0 دج</b></div>
+  </div>
+  <div class="admin-layout">
+   <aside class="admin-side">
+    <button class="active" data-tab="overview">نظرة عامة</button>
+    <button data-tab="products">المنتجات</button>
+    <button data-tab="categories">التصنيفات</button>
+    <button data-tab="orders">الطلبات</button>
+    <button data-tab="settings">الإعدادات</button>
+   </aside>
+   <section class="admin-panel">
+    <div id="tab-overview">
+     <h3>آخر الطلبات</h3><div id="recentOrders"></div>
+     <p class="notice">كل الطلبات الجديدة تُحفظ في قاعدة البيانات وتظهر هنا بعد إعداد Supabase.</p>
+    </div>
+    <div id="tab-products" class="hidden">
+     <div class="toolbar"><h3>إدارة المنتجات</h3><button id="newProductBtn" class="primary">+ إضافة منتج</button></div>
+     <form id="productForm" class="modal admin-form hidden">
+      <h3 id="productFormTitle">إضافة منتج جديد</h3><input type="hidden" name="id">
+      <div class="fields">
+       <label>اسم المنتج<input name="name" required></label>
+       <label>التصنيف<select name="category"><option value="rollers">رولات الطلاء</option><option value="brushes">الفراشي</option><option value="tools">أدوات الصباغة</option><option value="machines">المعدات والآلات</option><option value="materials">مواد الطلاء</option><option value="other">أخرى</option></select></label>
+       <label>العلامة التجارية<input name="brand" placeholder="Panda Brosse"></label>
+       <label>رمز المنتج SKU<input name="sku"></label>
+       <label>السعر بالدينار<input name="price" type="number" min="0" step="0.01"></label>
+       <label>طريقة عرض السعر<select name="show_price"><option value="true">إظهار السعر للزبون</option><option value="false">السعر عند الطلب</option></select></label>
+       <label>السعر قبل التخفيض<input name="compare_at_price" type="number" min="0" step="0.01"></label>
+       <label>الكمية في المخزون<input name="stock" type="number" min="0" value="0"></label>
+       <label>صورة المنتج<input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+       <label class="fullfield">وصف المنتج<textarea name="description"></textarea></label>
+       <label><input name="published" type="checkbox" checked style="width:auto;display:inline"> نشر المنتج في المتجر</label>
+      </div>
+      <button class="primary" type="submit">حفظ المنتج</button> <button class="action" type="button" id="cancelProduct">إلغاء</button>
+      <p id="productMsg" class="muted"></p>
+     </form>
+     <div id="productsTable"></div>
+    </div>
+    <div id="tab-categories" class="hidden">
+     <div class="toolbar"><h3>إدارة التصنيفات</h3></div>
+     <form id="categoryForm" class="admin-form"><div class="fields">
+      <label>اسم التصنيف<input name="name" required placeholder="مثلاً: رولات صغيرة"></label>
+      <label>رمز التصنيف بالإنجليزية<input name="slug" required pattern="[a-z0-9-]+" placeholder="small-rollers"></label>
+      <label>ترتيب الظهور<input name="sort_order" type="number" value="10"></label>
+     </div><button class="primary" type="submit">إضافة التصنيف</button><p id="categoryMsg" class="muted"></p></form>
+     <div id="categoriesTable"></div>
+    </div>
+    <div id="tab-orders" class="hidden">
+     <div class="toolbar"><h3>إدارة الطلبات</h3><select id="orderFilter"><option value="all">كل الطلبات</option><option value="new">جديدة</option><option value="confirmed">مؤكدة</option><option value="preparing">قيد التحضير</option><option value="shipped">تم الشحن</option><option value="delivered">مكتملة</option><option value="cancelled">ملغاة</option></select></div>
+     <div id="ordersTable"></div>
+    </div>
+    <div id="tab-settings" class="hidden">
+     <h3>إعدادات المتجر</h3>
+     <p class="notice">رقم WhatsApp الحالي: <b dir="ltr">+213 542 73 33 11</b><br>الدفع: عند الاستلام (COD).<br>يمكن تعديل بيانات الاتصال لاحقاً من ملف الإعدادات.</p>
+     <p class="notice">إعداد أسعار التوصيل حسب الولاية سيكون في المرحلة التالية، بعد تثبيت شركة التوصيل والأسعار التي تعتمدها.</p>
+    </div>
+   </section>
+  </div>
+ </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script>
+const cfg=window.COLORIUM_CONFIG||{}, configured=cfg.SUPABASE_URL?.startsWith("https://")&&!cfg.SUPABASE_URL.includes("YOUR-PROJECT")&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes("YOUR_");
+const sb=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat("fr-DZ").format(Number(n||0))+" دج";
+let products=[],orders=[],categories=[];
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function msg(t){$("loginMsg").textContent=t}
+function showApp(user){$("loginView").classList.add("hidden");$("dashboardView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("adminEmail").textContent=user.email||"";loadAll()}
+async function loadAll(){await Promise.all([loadProducts(),loadOrders(),loadCategories()]);renderStats();renderProducts();renderOrders();renderRecent();renderCategories();fillCategorySelect()}
+async function loadCategories(){const {data,error}=await sb.from("categories").select("*").order("sort_order").order("name");if(error)throw error;categories=data||[]}
+function fillCategorySelect(){const sel=$("productForm").elements.category;sel.innerHTML=categories.map(c=>`<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join("")}
+function renderCategories(){$("categoriesTable").innerHTML=`<table class="admin-table"><thead><tr><th>التصنيف</th><th>الرمز</th><th>الترتيب</th><th>إجراء</th></tr></thead><tbody>${categories.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.slug)}</td><td>${c.sort_order}</td><td><button class="action danger" onclick="deleteCategory('${esc(c.slug)}')">حذف</button></td></tr>`).join("")}</tbody></table>`}
+async function loadProducts(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error)throw error;products=data||[]}
+async function loadOrders(){const {data,error}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(500);if(error)throw error;orders=data||[]}
+function renderStats(){$("statProducts").textContent=products.length;$("statNew").textContent=orders.filter(o=>o.status==="new").length;$("statDone").textContent=orders.filter(o=>o.status==="delivered").length;$("statRevenue").textContent=money(orders.filter(o=>o.status==="delivered").reduce((s,o)=>s+Number(o.total),0))}
+function renderProducts(){$("productsTable").innerHTML=`<table class="admin-table"><thead><tr><th>الصورة</th><th>المنتج</th><th>السعر</th><th>المخزون</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>${products.map(p=>`<tr><td><img src="${esc(p.image_url)}" alt=""></td><td>${esc(p.name)}<br><small>${esc(p.brand)}</small></td><td>${p.show_price&&p.price!=null?money(p.price):"السعر عند الطلب"}</td><td>${p.stock}</td><td>${p.published?"منشور":"مخفي"}</td><td><button class="action" onclick="editProduct('${p.id}')">تعديل</button><button class="action danger" onclick="deleteProduct('${p.id}')">حذف</button></td></tr>`).join("")}</tbody></table>`}
+function statusLabel(s){return ({new:"جديد",confirmed:"مؤكد",preparing:"قيد التحضير",shipped:"تم الشحن",delivered:"مكتمل",cancelled:"ملغى"})[s]||s}
+function renderOrders(){let f=$("orderFilter").value,arr=f==="all"?orders:orders.filter(o=>o.status===f);$("ordersTable").innerHTML=`<table class="admin-table"><thead><tr><th>رقم</th><th>الزبون</th><th>الهاتف</th><th>المبلغ</th><th>الحالة</th><th>التفاصيل</th></tr></thead><tbody>${arr.map(o=>`<tr><td>#${o.order_number||o.id.slice(0,8)}</td><td>${esc(o.customer_name)}<br><small>${esc(o.wilaya)} - ${esc(o.municipality)}</small></td><td dir="ltr">${esc(o.phone)}</td><td>${o.requires_quote?"يحتاج تسعير":money(o.total)}</td><td><select onchange="updateStatus('${o.id}',this.value)">${["new","confirmed","preparing","shipped","delivered","cancelled"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${statusLabel(s)}</option>`).join("")}</select></td><td><button class="action" onclick="viewOrder('${o.id}')">عرض</button></td></tr>`).join("")}</tbody></table>`}
+function renderRecent(){$("recentOrders").innerHTML=orders.slice(0,6).map(o=>`<div class="cart-row"><span>#${o.order_number||o.id.slice(0,8)} — ${esc(o.customer_name)}<br><small>${esc(o.phone)} · ${statusLabel(o.status)}</small></span><b>${money(o.total)}</b></div>`).join("")||'<p class="muted">لا توجد طلبات بعد.</p>'}
+$("loginForm").onsubmit=async e=>{e.preventDefault();if(!sb){msg("أولاً أضف رابط Supabase والمفتاح العام في config.js ثم أعد تحميل الصفحة.");return}let f=new FormData(e.target);let {data,error}=await sb.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){msg(error.message);return}let {data:admin,error:ae}=await sb.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();if(ae||!admin){await sb.auth.signOut();msg("هذا الحساب غير مخول كمدير للمتجر.");return}showApp(data.user)};
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");["overview","products","categories","orders","settings"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab))});
+$("newProductBtn").onclick=()=>{$("productForm").reset();$("productForm").classList.remove("hidden");$("productFormTitle").textContent="إضافة منتج جديد";$("productMsg").textContent=""};
+$("cancelProduct").onclick=()=>$("productForm").classList.add("hidden");
+window.editProduct=id=>{let p=products.find(x=>x.id===id),f=$("productForm");f.reset();f.elements.id.value=p.id;["name","category","brand","sku","price","compare_at_price","stock","description"].forEach(k=>f.elements[k].value=p[k]??"");f.elements.show_price.value=String(p.show_price!==false);f.elements.published.checked=p.published;f.classList.remove("hidden");$("productFormTitle").textContent="تعديل المنتج"};
+$("productForm").onsubmit=async e=>{e.preventDefault();let f=e.target,d=new FormData(f),id=d.get("id"),image_url=products.find(p=>p.id===id)?.image_url||"";try{let file=f.elements.image.files[0];if(file){let path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");let {error:upErr}=await sb.storage.from("product-images").upload(path,file,{upsert:false});if(upErr)throw upErr;image_url=sb.storage.from("product-images").getPublicUrl(path).data.publicUrl}
+let row={name:d.get("name"),category:d.get("category"),brand:d.get("brand"),sku:d.get("sku"),price:d.get("price")?Number(d.get("price")):null,show_price:d.get("show_price")==="true",compare_at_price:d.get("compare_at_price")?Number(d.get("compare_at_price")):null,stock:Number(d.get("stock")||0),description:d.get("description"),published:f.elements.published.checked,image_url,updated_at:new Date().toISOString()};
+let result=id?await sb.from("products").update(row).eq("id",id):await sb.from("products").insert(row);if(result.error)throw result.error;f.classList.add("hidden");await loadAll()}catch(err){$("productMsg").textContent="تعذر الحفظ: "+err.message}};
+window.deleteProduct=async id=>{if(!confirm("متأكد من حذف هذا المنتج؟"))return;let {error}=await sb.from("products").delete().eq("id",id);if(error)alert(error.message);else{await loadAll()}};
+window.updateStatus=async(id,status)=>{let {error}=await sb.from("orders").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error)alert(error.message);else await loadAll()};
+window.viewOrder=id=>{let o=orders.find(x=>x.id===id);let items=Array.isArray(o.items)?o.items:[];alert(`طلب #${o.order_number||o.id}\\nالاسم: ${o.customer_name}\\nالهاتف: ${o.phone}\\nالولاية: ${o.wilaya}\\nالعنوان: ${o.address}\\nملاحظة: ${o.note}\\n\\nالمنتجات:\\n${items.map(i=>`${i.name} × ${i.quantity}`).join("\\n")}\\n\\nالمجموع: ${money(o.total)}`)};
+$("categoryForm").onsubmit=async e=>{e.preventDefault();let d=new FormData(e.target),row={name:d.get("name").trim(),slug:d.get("slug").trim().toLowerCase(),sort_order:Number(d.get("sort_order")||0)};let {error}=await sb.from("categories").insert(row);if(error){$("categoryMsg").textContent="تعذر إضافة التصنيف: "+error.message;return}e.target.reset();$("categoryMsg").textContent="تمت إضافة التصنيف بنجاح.";await loadAll()};
+window.deleteCategory=async slug=>{if(products.some(p=>p.category===slug)){alert("لا يمكن حذف هذا التصنيف لأنه مرتبط بمنتجات. انقل المنتجات إلى تصنيف آخر أولاً.");return}if(!confirm("هل تريد حذف هذا التصنيف؟"))return;let {error}=await sb.from("categories").delete().eq("slug",slug);if(error)alert(error.message);else await loadAll()};
+$("orderFilter").onchange=renderOrders;
+(async()=>{if(!configured){msg("قاعدة البيانات غير مربوطة بعد. راجع ملف SETUP_AR.txt لإعداد Supabase.");return}let {data}=await sb.auth.getSession();if(data.session){let {data:a}=await sb.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();if(a)showApp(data.session.user)}})();
+</script></body></html>
